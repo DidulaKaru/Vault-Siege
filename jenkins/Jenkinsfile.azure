@@ -1,5 +1,5 @@
 pipeline {
-    agent { label 'azure-deploy' }
+    agent { label 'rootless-docker' }
 
     options {
         disableConcurrentBuilds()
