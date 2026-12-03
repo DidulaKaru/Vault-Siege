@@ -26,3 +26,9 @@ Thumbs.db
 bun.lockb
 client/bun.lock
 server/bun.lock
+
+# Terraform working state and plans
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan

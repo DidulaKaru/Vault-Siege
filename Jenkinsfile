@@ -14,6 +14,8 @@ pipeline {
         // Host port for the frontend: >= 1024 (rootless Docker), not 8080/8081/8082.
         // Docker Compose gives shell variables priority over .env, so .env stays untouched.
         APP_PORT = '8083'
+        // Published frontend images use Nginx to reach the API on the same origin.
+        VITE_API_URL = '/'
     }
 
     stages {

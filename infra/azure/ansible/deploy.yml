@@ -1,0 +1,128 @@
+---
+- name: Deploy Vault Siege on Azure
+  hosts: all
+  become: true
+  gather_facts: false
+  vars:
+    app_dir: /opt/vault-siege
+    dockerhub_user: "{{ lookup('ansible.builtin.env', 'DH_USER', default=undef()) }}"
+    image_tag: "{{ lookup('ansible.builtin.env', 'IMAGE_TAG', default=undef()) }}"
+    app_domain: "{{ lookup('ansible.builtin.env', 'APP_DOMAIN', default=undef()) }}"
+    compose_command: docker compose --env-file .env --env-file release.env
+
+  tasks:
+    - name: Wait for the VM
+      ansible.builtin.wait_for_connection:
+        timeout: 180
+
+    - name: Wait for Azure VM initialization
+      ansible.builtin.command: cloud-init status --wait
+      changed_when: false
+
+    - name: Create the APT keyring directory
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: Install the Docker repository signing key
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        dest: /etc/apt/keyrings/docker.asc
+        mode: "0644"
+
+    - name: Configure Docker's Ubuntu repository
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/docker.sources
+        mode: "0644"
+        content: |
+          Types: deb
+          URIs: https://download.docker.com/linux/ubuntu
+          Suites: jammy
+          Components: stable
+          Architectures: amd64
+          Signed-By: /etc/apt/keyrings/docker.asc
+
+    - name: Install Docker Engine and Compose
+      ansible.builtin.apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-compose-plugin
+        update_cache: true
+        lock_timeout: 180
+
+    - name: Enable Docker
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Create the deployment directory
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        mode: "0700"
+
+    - name: Copy the Compose definition
+      ansible.builtin.copy:
+        src: compose.yml
+        dest: "{{ app_dir }}/compose.yml"
+        mode: "0644"
+
+    - name: Install application secrets
+      ansible.builtin.copy:
+        src: "{{ lookup('ansible.builtin.env', 'APP_ENV_FILE', default=undef()) }}"
+        dest: "{{ app_dir }}/.env"
+        mode: "0600"
+      no_log: true
+
+    - name: Record release settings
+      ansible.builtin.copy:
+        dest: "{{ app_dir }}/release.env"
+        mode: "0644"
+        content: |
+          DOCKERHUB_USER={{ dockerhub_user }}
+          IMAGE_TAG={{ image_tag }}
+          APP_DOMAIN={{ app_domain }}
+
+    - name: Validate the release configuration
+      ansible.builtin.command: "{{ compose_command }} config --quiet"
+      args:
+        chdir: "{{ app_dir }}"
+      changed_when: false
+      no_log: true
+
+    - name: Pull release images with temporary Docker Hub credentials
+      block:
+        - name: Create a temporary Docker configuration directory
+          ansible.builtin.tempfile:
+            state: directory
+          register: docker_config
+
+        - name: Authenticate to Docker Hub
+          ansible.builtin.command:
+            argv: [docker, login, --username, "{{ dockerhub_user }}", --password-stdin]
+            stdin: "{{ lookup('ansible.builtin.env', 'DH_TOKEN', default=undef()) }}"
+          environment:
+            DOCKER_CONFIG: "{{ docker_config.path }}"
+          no_log: true
+
+        - name: Pull the requested images
+          ansible.builtin.command: "{{ compose_command }} pull"
+          args:
+            chdir: "{{ app_dir }}"
+          environment:
+            DOCKER_CONFIG: "{{ docker_config.path }}"
+      always:
+        - name: Remove temporary Docker credentials
+          ansible.builtin.file:
+            path: "{{ docker_config.path }}"
+            state: absent
+          when: docker_config.path is defined
+
+    - name: Start the release and wait for healthy containers
+      ansible.builtin.command: "{{ compose_command }} up -d --pull never --wait --wait-timeout 180"
+      args:
+        chdir: "{{ app_dir }}"

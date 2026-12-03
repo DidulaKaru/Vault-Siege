@@ -1,0 +1,126 @@
+pipeline {
+    agent { label 'azure-deploy' }
+
+    options {
+        disableConcurrentBuilds()
+        skipDefaultCheckout()
+        timeout(time: 30, unit: 'MINUTES')
+    }
+
+    parameters {
+        choice(name: 'ACTION', choices: ['Plan', 'Provision', 'Deploy'], description: 'Preview Azure changes, apply them, or deploy a Docker Hub build.')
+        string(name: 'ARM_SUBSCRIPTION_ID', trim: true, description: 'Azure subscription ID')
+        string(name: 'ARM_TENANT_ID', trim: true, description: 'Microsoft Entra tenant ID')
+        string(name: 'STATE_STORAGE_ACCOUNT', trim: true, description: 'Pre-created Azure Blob Storage account for Terraform state')
+        string(name: 'STATE_CONTAINER', defaultValue: 'tfstate', trim: true, description: 'Terraform state container')
+        string(name: 'RESOURCE_GROUP', trim: true, description: 'Existing Azure resource group for the application')
+        string(name: 'DNS_LABEL', trim: true, description: 'Unique Azure public DNS label in the resource group region')
+        string(name: 'JENKINS_SSH_CIDR', trim: true, description: 'Jenkins agent public egress IPv4 CIDR, usually a /32')
+        string(name: 'IMAGE_TAG', trim: true, description: 'Deploy only. Successful Docker Hub pipeline build number.')
+    }
+
+    environment {
+        TF_IN_AUTOMATION = 'true'
+        ARM_USE_CLI = 'false'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                deleteDir()
+                checkout scm
+                script {
+                    def required = ['ARM_SUBSCRIPTION_ID', 'ARM_TENANT_ID', 'STATE_STORAGE_ACCOUNT', 'STATE_CONTAINER']
+                    if (params.ACTION != 'Deploy') {
+                        required += ['RESOURCE_GROUP', 'DNS_LABEL', 'JENKINS_SSH_CIDR']
+                    }
+                    def missing = required.findAll { !params[it] }
+                    if (missing) {
+                        error("Set these build parameters before continuing: ${missing.join(', ')}")
+                    }
+                    if (params.ACTION == 'Deploy' && !(params.IMAGE_TAG ==~ /[1-9][0-9]*/)) {
+                        error('IMAGE_TAG must be a successful Docker Hub pipeline build number.')
+                    }
+                }
+            }
+        }
+
+        stage('Terraform') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'azure-terraform', usernameVariable: 'ARM_CLIENT_ID', passwordVariable: 'ARM_CLIENT_SECRET')]) {
+                    dir('infra/azure/terraform') {
+                        sh '''
+                            terraform init -input=false -lockfile=readonly \
+                                -backend-config="storage_account_name=$STATE_STORAGE_ACCOUNT" \
+                                -backend-config="container_name=$STATE_CONTAINER" \
+                                -backend-config="key=vault-siege.tfstate"
+                            terraform validate
+                        '''
+                        script {
+                            if (params.ACTION == 'Deploy') {
+                                env.AZURE_VM_IP = sh(script: 'terraform output -raw public_ip', returnStdout: true).trim()
+                                env.APP_DOMAIN = sh(script: 'terraform output -raw app_domain', returnStdout: true).trim()
+                                if (!env.AZURE_VM_IP || !env.APP_DOMAIN) {
+                                    error('Provision the Azure VM before deploying.')
+                                }
+                            } else {
+                                withCredentials([sshUserPrivateKey(credentialsId: 'azure-vm-ssh', keyFileVariable: 'SSH_KEY')]) {
+                                    sh '''
+                                        set +x
+                                        export TF_VAR_resource_group_name="$RESOURCE_GROUP"
+                                        export TF_VAR_dns_label="$DNS_LABEL"
+                                        export TF_VAR_jenkins_ssh_cidr="$JENKINS_SSH_CIDR"
+                                        TF_VAR_ssh_public_key=$(ssh-keygen -y -f "$SSH_KEY" </dev/null)
+                                        export TF_VAR_ssh_public_key
+                                        terraform plan -input=false -lock-timeout=2m -out=azure.tfplan
+                                        if [ "$ACTION" = 'Provision' ]; then
+                                            terraform apply -input=false -lock-timeout=2m azure.tfplan
+                                        fi
+                                    '''
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Ansible deploy') {
+            when { expression { params.ACTION == 'Deploy' } }
+            steps {
+                withCredentials([
+                    sshUserPrivateKey(credentialsId: 'azure-vm-ssh', keyFileVariable: 'SSH_KEY'),
+                    file(credentialsId: 'azure-vm-known-hosts', variable: 'KNOWN_HOSTS'),
+                    file(credentialsId: 'azure-app-env', variable: 'APP_ENV_FILE'),
+                    usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DH_USER', passwordVariable: 'DH_TOKEN')
+                ]) {
+                    sh '''
+                        set +x
+                        install -m 600 "$KNOWN_HOSTS" .azure-known-hosts
+                        ANSIBLE_HOST_KEY_CHECKING=True ansible-playbook \
+                            -i "$AZURE_VM_IP," -u azureuser --private-key "$SSH_KEY" \
+                            --ssh-common-args="-o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null -o UserKnownHostsFile=.azure-known-hosts" \
+                            infra/azure/ansible/deploy.yml
+                    '''
+                }
+            }
+        }
+
+        stage('HTTPS smoke tests') {
+            when { expression { params.ACTION == 'Deploy' } }
+            steps {
+                sh '''
+                    health=$(curl --fail --silent --show-error --retry 18 --retry-all-errors --retry-delay 5 --max-time 10 \
+                        "https://$APP_DOMAIN/api/health")
+                    printf '%s\n' "$health" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"'
+                    curl --fail --silent --show-error --max-time 10 "https://$APP_DOMAIN/" -o /dev/null
+                    printf 'Vault Siege build %s is live at https://%s/\n' "$IMAGE_TAG" "$APP_DOMAIN"
+                '''
+            }
+        }
+    }
+
+    post {
+        always { deleteDir() }
+    }
+}
