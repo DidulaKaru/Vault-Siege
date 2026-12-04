@@ -38,7 +38,7 @@ pipeline {
                     if (missing) {
                         error("Set these build parameters before continuing: ${missing.join(', ')}")
                     }
-                    if (params.ACTION == 'Deploy' && !(params.IMAGE_TAG ==~ /[1-9][0-9]*/)) {
+                    if (params.ACTION == 'Deploy' && !(params.IMAGE_TAG ==~ /latest|[1-9][0-9]*/)) {
                         error('IMAGE_TAG must be a successful Docker Hub pipeline build number.')
                     }
                 }
