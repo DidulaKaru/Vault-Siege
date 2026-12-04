@@ -86,25 +86,28 @@ pipeline {
         }
 
         stage('Ansible deploy') {
-            when { expression { params.ACTION == 'Deploy' } }
-            steps {
-                withCredentials([
-                    sshUserPrivateKey(credentialsId: 'azure-vm-ssh', keyFileVariable: 'SSH_KEY'),
-                    file(credentialsId: 'azure-vm-known-hosts', variable: 'KNOWN_HOSTS'),
-                    file(credentialsId: 'azure-app-env', variable: 'APP_ENV_FILE'),
-                    usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DH_USER', passwordVariable: 'DH_TOKEN')
-                ]) {
-                    sh '''
-                        set +x
-                        install -m 600 "$KNOWN_HOSTS" .azure-known-hosts
-                        ANSIBLE_HOST_KEY_CHECKING=True ansible-playbook \
-                            -i "$AZURE_VM_IP," -u azureuser --private-key "$SSH_KEY" \
-                            --ssh-common-args="-o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null -o UserKnownHostsFile=.azure-known-hosts" \
-                            infra/azure/ansible/deploy.yml
-                    '''
-                }
-            }
+    when { expression { params.ACTION == 'Deploy' } }
+    steps {
+        withCredentials([
+            sshUserPrivateKey(credentialsId: 'azure-vm-ssh', keyFileVariable: 'SSH_KEY'),
+            file(credentialsId: 'azure-app-env', variable: 'APP_ENV_FILE'),
+            usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DH_USER', passwordVariable: 'DH_TOKEN')
+        ]) {
+            sh '''
+                set +x
+                umask 077
+                mkdir -p "$HOME/.ssh"
+                touch "$HOME/.ssh/vault-siege-known-hosts"
+                chmod 600 "$HOME/.ssh/vault-siege-known-hosts"
+
+                ANSIBLE_HOST_KEY_CHECKING=True ansible-playbook \
+                    -i "$AZURE_VM_IP," -u azureuser --private-key "$SSH_KEY" \
+                    --ssh-common-args="-o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=$HOME/.ssh/vault-siege-known-hosts" \
+                    infra/azure/ansible/deploy.yml
+            '''
         }
+    }
+}
 
         stage('HTTPS smoke tests') {
             when { expression { params.ACTION == 'Deploy' } }
