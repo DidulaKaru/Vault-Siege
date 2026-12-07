@@ -19,6 +19,16 @@ pipeline {
     }
 
     stages {
+        stage('Update source code') {
+    steps {
+        dir(env.REPO_DIR) {
+            sh '''
+                git pull --ff-only origin main
+                git log -1 --oneline
+            '''
+        }
+    }
+}
         stage('Verify project') {
             steps {
                 dir(env.REPO_DIR) {
