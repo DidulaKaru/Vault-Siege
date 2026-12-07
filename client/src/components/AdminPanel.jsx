@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
 const TOKEN_KEY = 'vault-siege-admin-token';
 const VALIDATORS = ['EXACT_MATCH', 'CASE_INSENSITIVE', 'REGEX', 'HASH_SHA256'];
 const emptyPuzzle = {

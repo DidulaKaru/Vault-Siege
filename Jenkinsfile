@@ -16,7 +16,7 @@ pipeline {
         APP_PORT = '8083'
         // Baked into the frontend image at build time (client/Dockerfile ARG).
         // No trailing "/api": the client already adds "/api/v1/..." to every request.
-        VITE_API_URL = 'https://vault-siege-group30.indiasouthcentral.cloudapp.azure.com'
+        VITE_API_URL = '/'
     }
 
     stages {
