@@ -4,7 +4,8 @@ The Docker Hub job builds and publishes the frontend and backend. The Azure
 job provisions one Ubuntu VM and deploys a pair of images by build number.
 Caddy serves HTTPS on the Azure-assigned DNS name. PostgreSQL runs on the VM
 with a persistent Docker volume. The frontend proxies `/api/` to the backend
-on the Compose network.
+on the Compose network. See [Vault Siege CI/CD](ci-cd.md) for the pipeline
+diagram.
 
 ## Set up Azure and Jenkins
 
@@ -15,7 +16,7 @@ on the Compose network.
    resource group and **Storage Blob Data Contributor** on the state container.
    Jenkins needs network access to the storage endpoint. Use one state
    container per environment because the blob key is `vault-siege.tfstate`.
-2. Label a trusted Linux Jenkins agent `azure-deploy`. Install Terraform 1.6
+2. Label a trusted Linux Jenkins agent `rootless-docker`. Install Terraform 1.6
    or newer in the 1.x series, Git, OpenSSH and curl 7.71 or newer. Install
    Ansible with `uv tool install 'ansible-core>=2.17,<3'` and make
    `ansible-playbook` available on the Jenkins agent's PATH.
@@ -25,13 +26,12 @@ on the Compose network.
    its build parameters.
 4. Add the credentials below to the job's scope. Keep the SSH private key
    dedicated to this deploy job and use a passphrase-free RSA key for
-   unattended access. Add the known-hosts file after provisioning.
+   unattended access.
 
 | Jenkins credential ID | Type | Value |
 | --- | --- | --- |
 | `azure-terraform` | Username with password | Entra application client ID and client secret |
 | `azure-vm-ssh` | SSH Username with private key | `azureuser` and the deployment SSH private key |
-| `azure-vm-known-hosts` | Secret file | A verified OpenSSH known-hosts entry for the VM public IP |
 | `azure-app-env` | Secret file | The three application secrets below, in Compose dotenv format |
 | `dockerhub-creds` | Username with password | Existing Docker Hub account and token used by the image-publishing job |
 
@@ -60,12 +60,14 @@ ADMIN_PASSWORD='replace-with-a-strong-admin-password'
    agent's public egress IP with `/32` for SSH when it has a fixed address.
 3. Review the plan and run **Provision** with the same settings. Jenkins
    creates and applies a new plan and prints the VM public IP and DNS name.
-4. Retrieve the VM's public SSH host key through Azure's authenticated control
-   plane. In Azure Portal, open **Virtual machines → vault-siege → Run command
-   → RunShellScript** and run `cat /etc/ssh/ssh_host_ed25519_key.pub`.
-   Save the first two fields of the resulting key with the public IP prefixed,
-   as in `PUBLIC_IP ssh-ed25519 BASE64_KEY`, and upload that single line as
-   `azure-vm-known-hosts`. Jenkins checks this key before sending secrets.
+4. Recommended: verify the VM's SSH host key before the first deployment.
+   Without this step, Jenkins accepts whichever key the VM presents on the first
+   connection and rejects later changes. In Azure Portal, open **Virtual
+   machines → vault-siege → Run command → RunShellScript** and run
+   `cat /etc/ssh/ssh_host_ed25519_key.pub`. Add the first two fields of the
+   result, prefixed by the public IP, as in
+   `PUBLIC_IP ssh-ed25519 BASE64_KEY`, to
+   `~/.ssh/vault-siege-known-hosts` for the user that runs the Jenkins agent.
 5. Run **Deploy** with the same Azure subscription, tenant and state settings.
    Set `IMAGE_TAG` to the recorded Docker Hub build number. Jenkins checks
    both the public HTTPS frontend and the database-backed `/api/health` route
