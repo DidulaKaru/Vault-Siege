@@ -1,78 +1,261 @@
-<mxfile host="app.diagrams.net"><diagram id="cicd" name="CI-CD"><mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1654" pageHeight="1200" math="0" shadow="0"><root>
-<mxCell id="0"/>
-<mxCell id="1" parent="0"/>
-<mxCell id="title" value="Vault Siege CI/CD" style="text;html=1;fontSize=20;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="700" y="10" width="360" height="30" as="geometry"/></mxCell>
-<mxCell id="dev" value="Developer" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontSize=12;" vertex="1" parent="1"><mxGeometry x="60" y="45" width="30" height="60" as="geometry"/></mxCell>
-<mxCell id="gh" value="GitHub repository&lt;br&gt;DidulaKaru/Vault-Siege (main)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1"><mxGeometry x="230" y="45" width="250" height="60" as="geometry"/></mxCell>
-<mxCell id="creds" value="Jenkins credentials&lt;br&gt;CI: dockerhub-creds&lt;br&gt;CD: azure-terraform, azure-vm-ssh,&lt;br&gt;azure-app-env, dockerhub-creds" style="shape=note;size=14;align=left;spacingLeft=8;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1"><mxGeometry x="1100" y="40" width="280" height="90" as="geometry"/></mxCell>
-<mxCell id="lab" value="Lab computer: Jenkins controller + agent (rootless-docker)" style="rounded=0;container=1;collapsible=0;verticalAlign=top;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1"><mxGeometry x="200" y="160" width="1200" height="570" as="geometry"/></mxCell>
-<mxCell id="ci" value="CI pipeline: Jenkinsfile (starts on webhook)" style="rounded=0;container=1;collapsible=0;verticalAlign=top;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="lab"><mxGeometry x="20" y="40" width="1160" height="210" as="geometry"/></mxCell>
-<mxCell id="c1" value="1. Update source&lt;br&gt;git pull in lab&lt;br&gt;project folder" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="ci"><mxGeometry x="25" y="60" width="140" height="70" as="geometry"/></mxCell>
-<mxCell id="c2" value="2. Verify project&lt;br&gt;Compose file and&lt;br&gt;Dockerfiles" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="ci"><mxGeometry x="186" y="60" width="140" height="70" as="geometry"/></mxCell>
-<mxCell id="c3" value="3. Test&lt;br&gt;server: test&lt;br&gt;client: lint, test, build" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="ci"><mxGeometry x="347" y="60" width="140" height="70" as="geometry"/></mxCell>
-<mxCell id="c4" value="4. Prepare .env&lt;br&gt;create if missing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="ci"><mxGeometry x="508" y="60" width="140" height="70" as="geometry"/></mxCell>
-<mxCell id="c5" value="5. Build and start&lt;br&gt;docker compose up&lt;br&gt;--build" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="ci"><mxGeometry x="669" y="60" width="140" height="70" as="geometry"/></mxCell>
-<mxCell id="c6" value="6. Health checks&lt;br&gt;:5000/health&lt;br&gt;:8083/" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="ci"><mxGeometry x="830" y="60" width="140" height="70" as="geometry"/></mxCell>
-<mxCell id="c7" value="7. Push to&lt;br&gt;Docker Hub&lt;br&gt;BUILD_NUMBER, latest" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="ci"><mxGeometry x="991" y="60" width="140" height="70" as="geometry"/></mxCell>
-<mxCell id="cipost" value="Always: stop stack, clean up" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="ci"><mxGeometry x="25" y="155" width="230" height="36" as="geometry"/></mxCell>
-<mxCell id="cifail" value="On failure: show container logs" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" vertex="1" parent="ci"><mxGeometry x="830" y="155" width="301" height="36" as="geometry"/></mxCell>
-<mxCell id="cd" value="CD pipeline: jenkins/Jenkinsfile.azure (started manually)" style="rounded=0;container=1;collapsible=0;verticalAlign=top;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="lab"><mxGeometry x="20" y="270" width="1160" height="285" as="geometry"/></mxCell>
-<mxCell id="d1" value="Checkout and&lt;br&gt;validate parameters" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="cd"><mxGeometry x="25" y="110" width="150" height="70" as="geometry"/></mxCell>
-<mxCell id="d2" value="Terraform&lt;br&gt;init and validate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="cd"><mxGeometry x="220" y="110" width="150" height="70" as="geometry"/></mxCell>
-<mxCell id="act" value="ACTION?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="cd"><mxGeometry x="410" y="100" width="110" height="90" as="geometry"/></mxCell>
-<mxCell id="plan" value="terraform plan" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="cd"><mxGeometry x="390" y="35" width="150" height="36" as="geometry"/></mxCell>
-<mxCell id="apply" value="terraform plan + apply" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="cd"><mxGeometry x="380" y="225" width="170" height="40" as="geometry"/></mxCell>
-<mxCell id="out" value="Read VM IP&lt;br&gt;and domain" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="cd"><mxGeometry x="580" y="110" width="150" height="70" as="geometry"/></mxCell>
-<mxCell id="ans" value="Ansible deploy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="cd"><mxGeometry x="770" y="110" width="150" height="70" as="geometry"/></mxCell>
-<mxCell id="smoke" value="HTTPS smoke tests&lt;br&gt;/api/health and /" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="cd"><mxGeometry x="970" y="110" width="160" height="70" as="geometry"/></mxCell>
-<mxCell id="cdfail" value="On failure: stop,&lt;br&gt;delete workspace" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" vertex="1" parent="cd"><mxGeometry x="620" y="220" width="170" height="45" as="geometry"/></mxCell>
-<mxCell id="hub" value="Docker Hub&lt;br&gt;backend and&lt;br&gt;frontend images" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1"><mxGeometry x="1460" y="330" width="150" height="100" as="geometry"/></mxCell>
-<mxCell id="op" value="Operator" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontSize=12;" vertex="1" parent="1"><mxGeometry x="70" y="545" width="30" height="60" as="geometry"/></mxCell>
-<mxCell id="state" value="Azure Blob&lt;br&gt;Terraform state" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;" vertex="1" parent="1"><mxGeometry x="230" y="800" width="180" height="80" as="geometry"/></mxCell>
-<mxCell id="rg" value="Azure resource group" style="rounded=0;container=1;collapsible=0;verticalAlign=top;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;" vertex="1" parent="1"><mxGeometry x="450" y="770" width="930" height="320" as="geometry"/></mxCell>
-<mxCell id="nsg" value="NSG&lt;br&gt;22: lab IP only&lt;br&gt;80, 443: internet" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="rg"><mxGeometry x="20" y="100" width="150" height="70" as="geometry"/></mxCell>
-<mxCell id="pip" value="Static public IP&lt;br&gt;and DNS name" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="rg"><mxGeometry x="20" y="195" width="150" height="60" as="geometry"/></mxCell>
-<mxCell id="vnet" value="VNet 10.42.0.0/16, subnet 10.42.1.0/24" style="rounded=0;container=1;collapsible=0;verticalAlign=top;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="rg"><mxGeometry x="180" y="35" width="735" height="270" as="geometry"/></mxCell>
-<mxCell id="vm" value="VM vault-siege: Ubuntu 22.04, Standard_B2s, Docker Compose" style="rounded=0;container=1;collapsible=0;verticalAlign=top;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;" vertex="1" parent="vnet"><mxGeometry x="15" y="35" width="705" height="220" as="geometry"/></mxCell>
-<mxCell id="dbinit" value="db-init (runs once)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="vm"><mxGeometry x="345" y="45" width="140" height="36" as="geometry"/></mxCell>
-<mxCell id="caddy" value="Caddy&lt;br&gt;HTTPS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="vm"><mxGeometry x="20" y="120" width="110" height="60" as="geometry"/></mxCell>
-<mxCell id="fe" value="frontend&lt;br&gt;Nginx :80" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="vm"><mxGeometry x="180" y="120" width="120" height="60" as="geometry"/></mxCell>
-<mxCell id="be" value="backend&lt;br&gt;Express :5000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="vm"><mxGeometry x="345" y="120" width="140" height="60" as="geometry"/></mxCell>
-<mxCell id="db" value="PostgreSQL 16&lt;br&gt;postgres_data" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="vm"><mxGeometry x="545" y="105" width="130" height="90" as="geometry"/></mxCell>
-<mxCell id="users" value="Players and admin" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontSize=12;" vertex="1" parent="1"><mxGeometry x="540" y="1105" width="30" height="60" as="geometry"/></mxCell>
-<mxCell id="legend" value="Legend&lt;br&gt;Blue: CI    Green: CD    Orange: Azure&lt;br&gt;Solid arrow: automated flow&lt;br&gt;Dashed arrow: manual input or check&lt;br&gt;Red box: failure handling" style="shape=note;size=14;align=left;spacingLeft=8;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="970" width="270" height="110" as="geometry"/></mxCell>
-<mxCell id="e0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c1" target="c2"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c2" target="c3"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c3" target="c4"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="e3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c4" target="c5"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="e4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c5" target="c6"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="e5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c6" target="c7"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="e6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d1" target="d2"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="e7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d2" target="act"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="e8" value="Plan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="act" target="plan"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="e9" value="Provision" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="act" target="apply"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="e10" value="Deploy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="act" target="out"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="e11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="out" target="ans"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="e12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ans" target="smoke"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="e13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="caddy" target="fe"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="e14" value="/api/" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="fe" target="be"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="e15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="be" target="db"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="e16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="dbinit" target="db"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1255" y="903"/></Array></mxGeometry></mxCell>
-<mxCell id="e17" value="git push" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="dev" target="gh"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="e18" value="push webhook" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.3400;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="gh" target="c1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="e19" value="clone repo (pipeline script from SCM)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="gh" target="lab"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="800" y="75"/></Array></mxGeometry></mxCell>
-<mxCell id="e20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;" edge="1" parent="1" source="op" target="d1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="150" y="575"/></Array></mxGeometry></mxCell>
-<mxCell id="l20" value="run: ACTION,&lt;br&gt;IMAGE_TAG" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="105" y="510" width="90" height="30" as="geometry"/></mxCell>
-<mxCell id="e21" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c7" target="hub"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1535" y="295"/></Array></mxGeometry></mxCell>
-<mxCell id="l21" value="push images" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="1420" y="267" width="90" height="30" as="geometry"/></mxCell>
-<mxCell id="e22" value="state" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=classic;startFill=1;" edge="1" parent="1" source="d2" target="state"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="515" y="750"/><mxPoint x="320" y="750"/></Array></mxGeometry></mxCell>
-<mxCell id="e23" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.2527;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="apply" target="rg"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="l23" value="create resources" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="703" y="731" width="90" height="30" as="geometry"/></mxCell>
-<mxCell id="e24" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5957;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ans" target="vm"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="l24" value="SSH :22" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="1055" y="731" width="90" height="30" as="geometry"/></mxCell>
-<mxCell id="e25" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.8865;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;" edge="1" parent="1" source="smoke" target="vm"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="l25" value="HTTPS check" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="1270" y="731" width="90" height="30" as="geometry"/></mxCell>
-<mxCell id="e26" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.3409;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="hub" target="vm"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1535" y="915"/></Array></mxGeometry></mxCell>
-<mxCell id="l26" value="pull images" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="1490" y="685" width="90" height="30" as="geometry"/></mxCell>
-<mxCell id="e27" value="HTTPS :443" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="users" target="caddy"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="720" y="1135"/></Array></mxGeometry></mxCell>
-</root></mxGraphModel></diagram></mxfile>
+<mxfile host="app.diagrams.net">
+  <diagram id="cicd" name="CI-CD">
+    <mxGraphModel dx="2174" dy="1216" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;fontSize=20;fontStyle=1;align=center;verticalAlign=middle;fontFamily=Courier New;" value="Vault Siege CI/CD" vertex="1">
+          <mxGeometry height="30" width="360" x="700" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="dev" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontSize=12;fontFamily=Courier New;" value="Developer" vertex="1">
+          <mxGeometry height="60" width="30" x="60" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="gh" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="GitHub repository&lt;br&gt;DidulaKaru/Vault-Siege (main)" vertex="1">
+          <mxGeometry height="60" width="250" x="230" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="creds" parent="1" style="shape=note;size=14;align=left;spacingLeft=8;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;fontFamily=Courier New;" value="Jenkins credentials&lt;br&gt;CI: dockerhub-creds&lt;br&gt;CD: azure-terraform, azure-vm-ssh,&lt;br&gt;azure-app-env, dockerhub-creds" vertex="1">
+          <mxGeometry height="90" width="280" x="1100" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="lab" parent="1" style="rounded=0;container=1;collapsible=0;verticalAlign=top;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="Lab computer: Jenkins controller + agent (rootless-docker)" vertex="1">
+          <mxGeometry height="570" width="1200" x="200" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="ci" parent="lab" style="rounded=0;container=1;collapsible=0;verticalAlign=top;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontFamily=Courier New;" value="CI pipeline: Jenkinsfile (starts on webhook)" vertex="1">
+          <mxGeometry height="210" width="1160" x="20" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" parent="ci" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="1. Update source&lt;br&gt;git pull in lab&lt;br&gt;project folder" vertex="1">
+          <mxGeometry height="70" width="140" x="25" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" parent="ci" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="2. Verify project&lt;br&gt;Compose file and&lt;br&gt;Dockerfiles" vertex="1">
+          <mxGeometry height="70" width="140" x="186" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" parent="ci" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="3. Test&lt;br&gt;server: test&lt;br&gt;client: lint, test, build" vertex="1">
+          <mxGeometry height="70" width="140" x="347" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="ci" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="4. Prepare .env&lt;br&gt;create if missing" vertex="1">
+          <mxGeometry height="70" width="140" x="508" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="ci" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="5. Build and start&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;docker compose up&lt;br&gt;--build&lt;/font&gt;" vertex="1">
+          <mxGeometry height="70" width="140" x="669" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="ci" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="6. Health checks&lt;br&gt;:5000/health&lt;br&gt;:8083/" vertex="1">
+          <mxGeometry height="70" width="140" x="830" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="ci" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="7. Push to&lt;br&gt;Docker Hub&lt;br&gt;BUILD_NUMBER, latest" vertex="1">
+          <mxGeometry height="70" width="140" x="991" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="cipost" parent="ci" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="Always: stop stack, clean up" vertex="1">
+          <mxGeometry height="36" width="230" x="25" y="155" as="geometry" />
+        </mxCell>
+        <mxCell id="cifail" parent="ci" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontFamily=Courier New;" value="On failure: show container logs" vertex="1">
+          <mxGeometry height="36" width="301" x="830" y="155" as="geometry" />
+        </mxCell>
+        <mxCell id="cd" parent="lab" style="rounded=0;container=1;collapsible=0;verticalAlign=top;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontFamily=Courier New;" value="CD pipeline: jenkins/Jenkinsfile.azure (started manually)" vertex="1">
+          <mxGeometry height="285" width="1160" x="20" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" parent="cd" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="Checkout and&lt;br&gt;validate parameters" vertex="1">
+          <mxGeometry height="70" width="150" x="25" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" parent="cd" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="Terraform&lt;br&gt;init and validate" vertex="1">
+          <mxGeometry height="70" width="150" x="220" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="act" parent="cd" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="ACTION?" vertex="1">
+          <mxGeometry height="90" width="110" x="410" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="plan" parent="cd" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="terraform plan" vertex="1">
+          <mxGeometry height="36" width="150" x="390" y="35" as="geometry" />
+        </mxCell>
+        <mxCell id="apply" parent="cd" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="terraform plan + apply" vertex="1">
+          <mxGeometry height="40" width="170" x="380" y="225" as="geometry" />
+        </mxCell>
+        <mxCell id="out" parent="cd" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="Read VM IP&lt;br&gt;and domain" vertex="1">
+          <mxGeometry height="70" width="150" x="580" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ans" parent="cd" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="Ansible deploy" vertex="1">
+          <mxGeometry height="70" width="150" x="770" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="smoke" parent="cd" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="HTTPS smoke tests&lt;br&gt;/api/health and /" vertex="1">
+          <mxGeometry height="70" width="160" x="970" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="cdfail" parent="cd" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontFamily=Courier New;" value="On failure: stop,&lt;br&gt;delete workspace" vertex="1">
+          <mxGeometry height="45" width="170" x="620" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="hub" parent="1" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontFamily=Courier New;" value="Docker Hub&lt;br&gt;backend and&lt;br&gt;frontend images" vertex="1">
+          <mxGeometry height="100" width="150" x="1460" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="op" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontSize=12;fontFamily=Courier New;" value="Operator" vertex="1">
+          <mxGeometry height="60" width="30" x="70" y="545" as="geometry" />
+        </mxCell>
+        <mxCell id="state" parent="1" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;fontFamily=Courier New;" value="Azure Blob&lt;br&gt;Terraform state" vertex="1">
+          <mxGeometry height="80" width="180" x="230" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="rg" parent="1" style="rounded=0;container=1;collapsible=0;verticalAlign=top;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;fontFamily=Courier New;" value="Azure resource group" vertex="1">
+          <mxGeometry height="320" width="930" x="450" y="770" as="geometry" />
+        </mxCell>
+        <mxCell id="nsg" parent="rg" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="NSG&lt;br&gt;22: lab IP only&lt;br&gt;80, 443: internet" vertex="1">
+          <mxGeometry height="70" width="150" x="20" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="pip" parent="rg" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="Static public IP&lt;br&gt;and DNS name" vertex="1">
+          <mxGeometry height="60" width="150" x="20" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="vnet" parent="rg" style="rounded=0;container=1;collapsible=0;verticalAlign=top;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="VNet 10.42.0.0/16, subnet 10.42.1.0/24" vertex="1">
+          <mxGeometry height="270" width="735" x="180" y="35" as="geometry" />
+        </mxCell>
+        <mxCell id="vm" parent="vnet" style="rounded=0;container=1;collapsible=0;verticalAlign=top;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;fontFamily=Courier New;" value="VM vault-siege: Ubuntu 22.04, Standard_B2s, Docker Compose" vertex="1">
+          <mxGeometry height="220" width="705" x="15" y="35" as="geometry" />
+        </mxCell>
+        <mxCell id="dbinit" parent="vm" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="db-init (runs once)" vertex="1">
+          <mxGeometry height="36" width="140" x="345" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="caddy" parent="vm" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="Caddy&lt;br&gt;HTTPS" vertex="1">
+          <mxGeometry height="60" width="110" x="20" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="fe" parent="vm" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="frontend&lt;br&gt;Nginx :80" vertex="1">
+          <mxGeometry height="60" width="120" x="180" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="be" parent="vm" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="backend&lt;br&gt;Express :5000" vertex="1">
+          <mxGeometry height="60" width="140" x="345" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="db" parent="vm" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;fontFamily=Courier New;" value="PostgreSQL 16&lt;br&gt;postgres_data" vertex="1">
+          <mxGeometry height="90" width="130" x="545" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="users" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontSize=12;fontFamily=Courier New;" value="Players and admin" vertex="1">
+          <mxGeometry height="60" width="30" x="540" y="1105" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" style="shape=note;size=14;align=left;spacingLeft=8;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;fontFamily=Courier New;" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;&lt;/font&gt;&lt;br&gt;Blue: CI&lt;br&gt;Green: CD&lt;br&gt;Orange: Azure&lt;br&gt;Solid arrow: automated flow&lt;br&gt;Dashed arrow: manual input or check&lt;br&gt;Red box: failure handling" vertex="1">
+          <mxGeometry height="135" width="270" x="40" y="970" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="c1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="c2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="c2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="c3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="c3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="c4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="c4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="c5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="c5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="c6" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="c6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="c7" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="d1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="d2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="d2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="act" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="act" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="plan" value="Plan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="act" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="apply" value="Provision">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="act" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="out" value="Deploy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="out" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="ans" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="ans" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="smoke" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="caddy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="fe" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="fe" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="be" value="/api/">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="be" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="db" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="dbinit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="db" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1255" y="903" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e17" edge="1" parent="1" source="dev" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="gh" value="git push">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" edge="1" parent="1" source="gh" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.3400;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="c1" value="push webhook">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e19" edge="1" parent="1" source="gh" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="lab" value="clone repo (pipeline script from SCM)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="75" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e20" edge="1" parent="1" source="op" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;fontFamily=Courier New;" target="d1" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="150" y="575" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l20" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" value="run: ACTION,&lt;br&gt;IMAGE_TAG" vertex="1">
+          <mxGeometry height="30" width="90" x="105" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="e21" edge="1" parent="1" source="c7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="hub" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1535" y="295" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l21" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" value="push images" vertex="1">
+          <mxGeometry height="30" width="90" x="1420" y="267" as="geometry" />
+        </mxCell>
+        <mxCell id="e22" edge="1" parent="1" source="d2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=classic;startFill=1;fontFamily=Courier New;" target="state" value="state">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="515" y="750" />
+              <mxPoint x="320" y="750" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e23" edge="1" parent="1" source="apply" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.2527;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="rg" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l23" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" value="create resources" vertex="1">
+          <mxGeometry height="30" width="90" x="703" y="731" as="geometry" />
+        </mxCell>
+        <mxCell id="e24" edge="1" parent="1" source="ans" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5957;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="vm" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l24" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" value="SSH :22" vertex="1">
+          <mxGeometry height="30" width="90" x="1055" y="731" as="geometry" />
+        </mxCell>
+        <mxCell id="e25" edge="1" parent="1" source="smoke" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.8865;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;fontFamily=Courier New;" target="vm" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l25" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" value="HTTPS check" vertex="1">
+          <mxGeometry height="30" width="90" x="1270" y="731" as="geometry" />
+        </mxCell>
+        <mxCell id="e26" edge="1" parent="1" source="hub" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.3409;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="vm" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1535" y="915" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l26" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" value="pull images" vertex="1">
+          <mxGeometry height="30" width="90" x="1490" y="685" as="geometry" />
+        </mxCell>
+        <mxCell id="e27" edge="1" parent="1" source="users" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Courier New;" target="caddy" value="HTTPS :443">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="720" y="1135" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
