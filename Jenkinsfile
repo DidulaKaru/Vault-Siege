@@ -14,8 +14,9 @@ pipeline {
         // Host port for the frontend: >= 1024 (rootless Docker), not 8080/8081/8082.
         // Docker Compose gives shell variables priority over .env, so .env stays untouched.
         APP_PORT = '8083'
-        // Published frontend images use Nginx to reach the API on the same origin.
-        VITE_API_URL = '/'
+        // Baked into the frontend image at build time (client/Dockerfile ARG).
+        // No trailing "/api": the client already adds "/api/v1/..." to every request.
+        VITE_API_URL = 'https://vault-siege-group30.indiasouthcentral.cloudapp.azure.com'
     }
 
     stages {
